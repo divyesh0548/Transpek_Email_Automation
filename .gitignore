@@ -16,6 +16,7 @@ flask_session/
 
 # Logs
 *.log
+release_order_success_log.jsonl
 logs/
 
 # OS files
