@@ -23,7 +23,6 @@ from Utility_Functions.config.secure import decrypt, decrypt_approval_token, enc
 from Utility_Functions.config.release_API import (
     trigger_oder_release,
     release_api_succeeded,
-    release_api_failure_message,
 )
 from Utility_Functions.config.utility_functions import get_utc_timestamp, run_with_retry
 from load_secrets import load_secrets
@@ -466,23 +465,22 @@ def _run_delayed_release_api_call(
             "error": str(api_error),
         }
 
-    print(
-        f"Attempt {attempt} for {order_label} {request_id}: "
-        f"API call result: {release_result}"
-    )
-
     if release_api_succeeded(release_result):
-        print(f"API call successful for {order_label} {request_id}. Stopping retries.")
         _write_release_reference(order_label, request_id, release_result, attempt, succeeded=True)
+        try:
+            print("Final release API result JSON: " + json.dumps({
+                "order_type": order_label,
+                "order_number": str(request_id),
+                "response": release_result,
+                "attempts": attempt,
+                "success": True,
+                "final": True,
+            }, ensure_ascii=False, default=str))
+        except Exception as print_error:
+            print(f"Could not print final release API result for {order_label} {request_id}: {print_error}")
         return True
 
-    print(
-        f"API call failed for {order_label} {request_id}: "
-        f"{release_api_failure_message(release_result)}"
-    )
-
     if attempt >= max_attempts:
-        print(f"API call failed for {order_label} {request_id} after {attempt} attempts. Giving up.")
         _write_release_reference(order_label, request_id, release_result, attempt, succeeded=False)
         try:
             print("Final release API result JSON: " + json.dumps({
@@ -497,7 +495,6 @@ def _run_delayed_release_api_call(
             print(f"Could not print final release API result for {order_label} {request_id}: {print_error}")
         return False
 
-    print(f"Retrying API call for {order_label} {request_id} in {retry_minutes} minutes...")
     scheduler.add_job(
         retry_job,
         "date",
