@@ -23,7 +23,6 @@ from Utility_Functions.config.secure import decrypt, decrypt_approval_token, enc
 from Utility_Functions.config.release_API import (
     trigger_oder_release,
     release_api_succeeded,
-    release_api_should_retry,
     release_api_failure_message,
 )
 from Utility_Functions.config.utility_functions import get_utc_timestamp, run_with_retry
@@ -81,14 +80,16 @@ _release_log_lock = threading.Lock()
 _RELEASE_SUCCESS_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "release_order_success_log.jsonl")
 
 
-def _write_release_success_reference(order_label, request_id, release_result, attempt):
-    """Append a successful release response for reference; logging must never affect processing."""
+def _write_release_reference(order_label, request_id, release_result, attempt, succeeded):
+    """Append a terminal release result for reference; logging must never affect processing."""
     try:
         record = {
             "order_type": order_label,
             "order_number": str(request_id),
             "response": release_result,
             "attempts": attempt,
+            "success": succeeded,
+            "final": True,
             "recorded_at": datetime.now(timezone.utc).isoformat(),
         }
         with _release_log_lock:
@@ -451,10 +452,19 @@ def _run_delayed_release_api_call(
     max_attempts=1001,
     retry_minutes=2,
 ):
-    release_result = trigger_oder_release(
-        payload={payload_key: str(request_id)},
-        api_url=api_url,
-    )
+    try:
+        release_result = trigger_oder_release(
+            payload={payload_key: str(request_id)},
+            api_url=api_url,
+        )
+    except Exception as api_error:
+        # Treat unexpected client-side errors as failed attempts so the retry chain continues.
+        release_result = {
+            "success": False,
+            "status_code": None,
+            "response": None,
+            "error": str(api_error),
+        }
 
     print(
         f"Attempt {attempt} for {order_label} {request_id}: "
@@ -463,7 +473,7 @@ def _run_delayed_release_api_call(
 
     if release_api_succeeded(release_result):
         print(f"API call successful for {order_label} {request_id}. Stopping retries.")
-        _write_release_success_reference(order_label, request_id, release_result, attempt)
+        _write_release_reference(order_label, request_id, release_result, attempt, succeeded=True)
         return True
 
     print(
@@ -471,21 +481,29 @@ def _run_delayed_release_api_call(
         f"{release_api_failure_message(release_result)}"
     )
 
-    if not release_api_should_retry(release_result):
-        print(f"Non-retryable error for {order_label} {request_id}. Stopping retries.")
+    if attempt >= max_attempts:
+        print(f"API call failed for {order_label} {request_id} after {attempt} attempts. Giving up.")
+        _write_release_reference(order_label, request_id, release_result, attempt, succeeded=False)
+        try:
+            print("Final release API result JSON: " + json.dumps({
+                "order_type": order_label,
+                "order_number": str(request_id),
+                "response": release_result,
+                "attempts": attempt,
+                "success": False,
+                "final": True,
+            }, ensure_ascii=False, default=str))
+        except Exception as print_error:
+            print(f"Could not print final release API result for {order_label} {request_id}: {print_error}")
         return False
 
-    if attempt < max_attempts:
-        print(f"Retrying API call for {order_label} {request_id} in {retry_minutes} minutes...")
-        scheduler.add_job(
-            retry_job,
-            "date",
-            run_date=datetime.now() + timedelta(minutes=retry_minutes),
-            args=[request_id, attempt + 1],
-        )
-        return False
-
-    print(f"API call failed for {order_label} {request_id} after {attempt} attempts. Giving up.")
+    print(f"Retrying API call for {order_label} {request_id} in {retry_minutes} minutes...")
+    scheduler.add_job(
+        retry_job,
+        "date",
+        run_date=datetime.now() + timedelta(minutes=retry_minutes),
+        args=[request_id, attempt + 1],
+    )
     return False
 
 
