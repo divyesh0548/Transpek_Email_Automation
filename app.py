@@ -79,6 +79,14 @@ _release_log_lock = threading.Lock()
 _RELEASE_SUCCESS_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "release_order_success_log.jsonl")
 
 
+def _safe_release_log_print(message):
+    """Console logging is best effort and must not affect release processing."""
+    try:
+        print(message)
+    except Exception:
+        pass
+
+
 def _write_release_reference(order_label, request_id, release_result, attempt, succeeded):
     """Append a terminal release result for reference; logging must never affect processing."""
     try:
@@ -95,7 +103,9 @@ def _write_release_reference(order_label, request_id, release_result, attempt, s
             with open(_RELEASE_SUCCESS_LOG, "a", encoding="utf-8") as log_file:
                 log_file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
     except Exception as log_error:
-        print(f"Could not write release success reference for {order_label} {request_id}: {log_error}")
+        _safe_release_log_print(
+            f"Could not write release success reference for {order_label} {request_id}: {log_error}"
+        )
 
 
 # Session helper functions for OTP management (hash uses shared approval_otp.make_otp_hash)
@@ -468,7 +478,7 @@ def _run_delayed_release_api_call(
     if release_api_succeeded(release_result):
         _write_release_reference(order_label, request_id, release_result, attempt, succeeded=True)
         try:
-            print("Final release API result JSON: " + json.dumps({
+            _safe_release_log_print("Final release API result JSON: " + json.dumps({
                 "order_type": order_label,
                 "order_number": str(request_id),
                 "response": release_result,
@@ -477,13 +487,15 @@ def _run_delayed_release_api_call(
                 "final": True,
             }, ensure_ascii=False, default=str))
         except Exception as print_error:
-            print(f"Could not print final release API result for {order_label} {request_id}: {print_error}")
+            _safe_release_log_print(
+                f"Could not print final release API result for {order_label} {request_id}: {print_error}"
+            )
         return True
 
     if attempt >= max_attempts:
         _write_release_reference(order_label, request_id, release_result, attempt, succeeded=False)
         try:
-            print("Final release API result JSON: " + json.dumps({
+            _safe_release_log_print("Final release API result JSON: " + json.dumps({
                 "order_type": order_label,
                 "order_number": str(request_id),
                 "response": release_result,
@@ -492,7 +504,9 @@ def _run_delayed_release_api_call(
                 "final": True,
             }, ensure_ascii=False, default=str))
         except Exception as print_error:
-            print(f"Could not print final release API result for {order_label} {request_id}: {print_error}")
+            _safe_release_log_print(
+                f"Could not print final release API result for {order_label} {request_id}: {print_error}"
+            )
         return False
 
     scheduler.add_job(
