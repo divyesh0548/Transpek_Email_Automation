@@ -5,6 +5,7 @@ __pycache__/
 
 # Local ad hoc SQL runner
 run_sql.py
+/Caddy/Caddyfile
 
 # Virtual environment
 venv/
