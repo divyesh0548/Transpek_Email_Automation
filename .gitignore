@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *.pyo
 
+# Local ad hoc SQL runner
+run_sql.py
+
 # Virtual environment
 venv/
 env/
