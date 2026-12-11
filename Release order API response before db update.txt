@@ -1,0 +1,10 @@
+Attempt 1 for PO MS/PO-26270840: API call result: {'success': False, 'status_code': 400, 'response': {'error': {'code': 'Internal_ServerError', 'message': 'Sorry, we just updated this page. Reopen it, and try again.  CorrelationId:  8cc8bec8-21cd-4b21-8029-a4cfba5ae416.'}}, 'error': None}
+
+
+
+{
+    "error": {
+        "code": "Application_DialogException",
+        "message": "There is nothing to release for the document of type Order with the number MS/PO-26270249.  CorrelationId:  bbb7a049-ea34-4825-b9c4-fa12898de7af."
+    }
+}

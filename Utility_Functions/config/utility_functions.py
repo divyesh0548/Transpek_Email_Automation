@@ -115,9 +115,10 @@ def get_local_bootstrap_urls():
     }
 
 
-def smtp_send_message(msg, timeout=10, retries=3, delay_seconds=2):
+def smtp_send_message(msg, timeout=10, retries=11, delay_seconds=2):
     """
-    Send a ready-made email message with retries for transient DNS/network errors.
+    Send a ready-made email message with up to 10 retries (11 total attempts)
+    for transient DNS/network errors.
     """
     smtp_server = os.getenv("SMTP_SERVER")
     smtp_port = int(os.getenv("SMTP_PORT", "587"))

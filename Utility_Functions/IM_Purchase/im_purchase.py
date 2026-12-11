@@ -796,7 +796,7 @@ def send_approval_email(data, line_item_data):
             print(f"❌ Invalid recipient email for document {req_id}: '{recipient_email}'")
             return False
         print(f"[DEBUG] Attempting SMTP send for document {req_id}...")
-        smtp_send_message(msg)
+        smtp_send_message(msg, retries=4)  # Initial attempt plus 3 retries.
         print(f"✅ Approval email sent for document {data.get('No_', '')}")
         return True
     except Exception as e:
@@ -908,7 +908,7 @@ def send_accountant_email(data, line_item_data, acc1_email, acc2_email):
             )
             msg.attach(pdf_attachment)
             print(f"[DEBUG] Attempting SMTP send for document {req_id} to {recipient_email}...")
-            smtp_send_message(msg)
+            smtp_send_message(msg, retries=4)  # Initial attempt plus 3 retries.
 
         print(f"✅ Accountant email sent for document {data.get('No_', '')}")
         return True

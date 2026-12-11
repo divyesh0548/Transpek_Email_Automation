@@ -1086,7 +1086,7 @@ def send_sales_approval_email(data, line_items):
 
         # Send email (with DNS/network retries)
         try:
-            smtp_send_message(msg)
+            smtp_send_message(msg, retries=4)  # Initial attempt plus 3 retries.
             print(f"✅ Approval email sent successfully for document {req_id}")
             return True
 

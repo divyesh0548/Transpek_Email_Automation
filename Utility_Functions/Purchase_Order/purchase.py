@@ -770,7 +770,7 @@ def send_purchase_approval_email(data, line_items):
         
         print(f"[DEBUG] Attempting SMTP send for document {req_id}...")
         try:
-            smtp_send_message(msg)
+            smtp_send_message(msg, retries=4)  # Initial attempt plus 3 retries.
         except Exception as e:
             print(f"Error sending email for Document No {data.get('No_','')}")
             print(f"Error : {e}")
