@@ -475,6 +475,11 @@ def _run_delayed_release_api_call(
             "error": str(api_error),
         }
 
+    print(
+        f"Attempt {attempt} for {order_label} {request_id}: "
+        f"API call result: {release_result}"
+    )
+
     if release_api_succeeded(release_result):
         _write_release_reference(order_label, request_id, release_result, attempt, succeeded=True)
         try:
