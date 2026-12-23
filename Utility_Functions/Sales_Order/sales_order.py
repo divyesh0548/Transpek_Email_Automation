@@ -433,6 +433,8 @@ def check_sales_order_pending_emails():
                             'no_': email_row[0] if len(email_row) > 2 else "",
                             'document_date': document_date,
                             'po_no': main_rd.get("External Document No_") or "",
+                            'external_document_no': main_rd.get("External Document No_") or "",
+                            'posting_date': format_iso_date_ddmmyyyy(main_rd.get("Posting Date")) if main_rd.get("Posting Date") else "",
                             'order_date': main_rd.get("Posting Date") or datetime.now(),
                             'agent_commission': agent_data[1] if agent_data else 0,
                             'agent_name': agent_data[0] if agent_data else "",
@@ -836,6 +838,8 @@ def check_sales_order_pending_emails():
                         header_data = {
                             "order_date": datetime.now().strftime('%d-%m-%y'),
                             "so_origianl_order_date": format_iso_date_ddmmyyyy(main_rd.get("Posting Date")) if main_rd.get("Posting Date") else datetime.now().strftime("%d/%m/%Y"),
+                            "external_document_no": main_rd.get("External Document No_") or "",
+                            "posting_date": format_iso_date_ddmmyyyy(main_rd.get("Posting Date")) if main_rd.get("Posting Date") else "",
                             "no_": main_rd.get("No_") or no_,
                             "agent_code": main_rd.get("Salesperson Code") or "",
                             "agent_name": sales_person_data[0] if sales_person_data else "",
@@ -1054,7 +1058,8 @@ def send_sales_approval_email(data, line_items):
         <p>A new sales order requires your approval:</p>
         <table border='1' style='border-collapse: collapse; margin: 20px 0;'>
             <tr><td><strong>Document No:</strong></td><td>{data.get('no_', '')}</td></tr>
-            <tr><td><strong>Order Date:</strong></td><td>{data.get('order_date', '')}</td></tr>
+            <tr><td><strong>External Document No:</strong></td><td>{data.get('external_document_no') or data.get('po_no', '')}</td></tr>
+            <tr><td><strong>Order Posting Date:</strong></td><td>{data.get('posting_date') or data.get('order_date', '')}</td></tr>
             <tr><td><strong>Customer:</strong></td><td>{data.get('sell_to_customer_name', '')}</td></tr>
             <tr><td><strong>Consignee:</strong></td><td>{data.get('consignee_name', '')}</td></tr>
         </table>

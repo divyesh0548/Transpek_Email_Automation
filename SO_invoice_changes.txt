@@ -14,3 +14,12 @@
 
 2026-12-23
 - Changed the SE invoice Rates column header to show the first line item's UOM instead of the order currency.
+
+2026-12-23
+- Placed Payment Terms and Credit Days side by side in the SE invoice details section to use the available row width.
+- Corrected the export PDF generator's sample credit-limit value to numeric so the local preview PDF can be generated.
+- Kept Payment Terms and Credit Days on separate left-aligned rows, with each value allowed to use the full available width.
+
+2026-12-23
+- Added the Sales Header External Document No_ and Posting Date to the sales order approver email body for domestic and export sales orders.
+- No other module's email body was changed.

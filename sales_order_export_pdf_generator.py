@@ -384,7 +384,7 @@ if __name__ == "__main__":
         'consignee_phone': '33 3 44 77 52 23', 
         'consignee_email': 'SANDRA.MERCIER@SIIGROUP.COM',
         'consignee_fax' :  '33 3 44 77 52 23',
-        'credit_limit_approval': '30,000,000 INR', 
+        'credit_limit_approval': 30000000,
         'shipping_bill': 'SHIPMENT UNDER DUTY DRAWBACK@ 1%.'
     }
     
