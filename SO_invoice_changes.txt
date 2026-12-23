@@ -7,3 +7,7 @@
 - Export SO Shipping Bill text is now uppercase.
 - When DBK Applicable is set and no AA License No is present, use the first available Tariff No from the sales order secondary lines to look up Percent in the DBK Rate table.
 - Append the DBK percentage to "SHIPMENT UNDER DUTY DRAWBACK" when found; otherwise retain that base text and print a terminal diagnostic without raising an error.
+
+2026-12-23
+- Changed the SE invoice Grade value from Currency Code to Customer Posting Group from the Sales Header.
+- Applied that value to each exported sales line item.

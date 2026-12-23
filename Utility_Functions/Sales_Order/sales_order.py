@@ -37,6 +37,7 @@ _SALES_ORDER_MAIN_HEADER_COLUMNS = (
     "[Payment Terms Code]",
     "[Shipment Method Code]",
     "[Currency Code]",
+    "[Customer Posting Group]",
     "[Currency Factor]",
     "[Salesperson Code]",
     "[Transaction Type]",
@@ -822,7 +823,7 @@ def check_sales_order_pending_emails():
                         items_data = [dict(zip(columns, row)) for row in results]
 
                         # Build header data with safe defaults
-                        items_grade = main_rd.get("Currency Code") or "EXPORT"
+                        items_grade = main_rd.get("Customer Posting Group") or ""
                         if tpk_data is not None:
                             lc_no = tpk_data[2],
                             lc_date = tpk_data[1],
