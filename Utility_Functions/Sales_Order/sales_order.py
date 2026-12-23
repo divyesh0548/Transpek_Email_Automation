@@ -1,4 +1,4 @@
-from Utility_Functions.config.constants import SALES_ORDER_ITEMS_TABLE, SALES_ORDER_EMAIL_TABLE, SALES_ORDER_GST, SALES_ORDER_MAIN, SALES_PERSON_TABLE, SALES_ORDER_SHIPMENT_TABLE, SALES_ORDER_TPK_DETAILS_TABLE, SALES_ORDER_SHIP_TO_ADDRESS_TABLE, SALES_ORDER_CUSTOMER_TABLE, SALES_ORDER_SECONDARY_ITEMS_TABLE, SALES_HSN_GST_TABLE, GST_CODE_TABLE, APPROVAL_ENTRY_TABLE, COUNTRY_REGION_CODES_TABLE, TRANSPORT_METHOD_CODE_TABLE, PAYMENT_TERMS_CODE_TABLE, SHIPMENT_METHOD_TABLE, ENTRY_EXIT_POINTS_TABLE, CODE_CITY_TABLE
+from Utility_Functions.config.constants import SALES_ORDER_ITEMS_TABLE, SALES_ORDER_EMAIL_TABLE, SALES_ORDER_GST, SALES_ORDER_MAIN, SALES_PERSON_TABLE, SALES_ORDER_SHIPMENT_TABLE, SALES_ORDER_TPK_DETAILS_TABLE, SALES_ORDER_SHIP_TO_ADDRESS_TABLE, SALES_ORDER_CUSTOMER_TABLE, SALES_ORDER_SECONDARY_ITEMS_TABLE, SALES_HSN_GST_TABLE, GST_CODE_TABLE, APPROVAL_ENTRY_TABLE, COUNTRY_REGION_CODES_TABLE, TRANSPORT_METHOD_CODE_TABLE, PAYMENT_TERMS_CODE_TABLE, SHIPMENT_METHOD_TABLE, ENTRY_EXIT_POINTS_TABLE, CODE_CITY_TABLE, DKB_TABLE
 from Utility_Functions.config.database import execute_update_with_retry, get_odbc_connection_string, get_table_schema, get_engine, get_state_info
 from Utility_Functions.config.utility_functions import extract_name_from_email, format_utc_timestamp_as_ist, get_utc_timestamp, smtp_send_message
 from Utility_Functions.config.warning_alerts import (
@@ -40,6 +40,7 @@ _SALES_ORDER_MAIN_HEADER_COLUMNS = (
     "[Currency Factor]",
     "[Salesperson Code]",
     "[Transaction Type]",
+    "[Transaction Specification]",
     "[Transport Method]",
     "[Bill-to County]",
     "[Ship-to Post Code]",
@@ -718,25 +719,64 @@ def check_sales_order_pending_emails():
                             sales_person_data = cursor.fetchone()
                         
                         query_for_shipping_bill = f"""
-                            SELECT [AA License No], [DBK Applicable]
+                            SELECT [AA License No], [DBK Applicable], [Tariff No]
                             FROM {SALES_ORDER_SECONDARY_ITEMS_TABLE}
                             WHERE [Document No_] = ?
                         """
 
                         cursor.execute(query_for_shipping_bill, (no_,))
-                        shipping_bill_data = cursor.fetchone()
+                        shipping_bill_rows = cursor.fetchall()
 
                         shipping_bill = "NA"
 
-                        if shipping_bill_data:
-                            aa_license_no = shipping_bill_data[0]
-                            dbk_applicable = shipping_bill_data[1]
+                        if shipping_bill_rows:
+                            aa_license_no = shipping_bill_rows[0][0]
+                            dbk_applicable = shipping_bill_rows[0][1]
                             
-                            # Logic implementation
                             if aa_license_no and aa_license_no.strip():  # Check if not empty
-                                shipping_bill = "Shipment against adv lic"
+                                shipping_bill = "SHIPMENT AGAINST ADV LIC"
                             elif dbk_applicable == "1" or dbk_applicable == 1:
-                                shipping_bill = "duty drawback rate"
+                                shipping_bill = "SHIPMENT UNDER DUTY DRAWBACK"
+                                tariff_no = next(
+                                    (
+                                        str(row[2]).strip()
+                                        for row in shipping_bill_rows
+                                        if row[2] is not None and str(row[2]).strip()
+                                    ),
+                                    "",
+                                )
+                                if tariff_no:
+                                    try:
+                                        cursor.execute(
+                                            f"""
+                                                SELECT [Percent]
+                                                FROM {DKB_TABLE}
+                                                WHERE [Tariff No] = ?
+                                            """,
+                                            (tariff_no,),
+                                        )
+                                        dbk_rate_row = cursor.fetchone()
+                                        if dbk_rate_row and dbk_rate_row[0] is not None:
+                                            dbk_rate = format(float(dbk_rate_row[0]), "g")
+                                            shipping_bill = (
+                                                f"SHIPMENT UNDER DUTY DRAWBACK {dbk_rate} %"
+                                            )
+                                        else:
+                                            print(
+                                                f"DBK rate not found for Tariff No {tariff_no} "
+                                                f"on Sales Order {no_}; using base Shipping Bill text."
+                                            )
+                                    except Exception as dbk_error:
+                                        print(
+                                            f"Could not retrieve DBK rate for Tariff No {tariff_no} "
+                                            f"on Sales Order {no_}: {dbk_error}; "
+                                            "using base Shipping Bill text."
+                                        )
+                                else:
+                                    print(
+                                        f"Tariff No missing for Sales Order {no_}; "
+                                        "using base Shipping Bill text."
+                                    )
                             else:
                                 shipping_bill = "NA"
                         else:
@@ -825,11 +865,7 @@ def check_sales_order_pending_emails():
                             "commission": sales_person_data[1] if sales_person_data and len(sales_person_data) > 1 else 0,
                             "shipment_by": gst_data[34] if gst_data and len(gst_data) > 34 else "",
                             "commission_on": main_rd.get("Package Tracking No_") or "",
-                            "type_of_shipment": (
-                                pack_and_code_data[0]
-                                if pack_and_code_data and len(pack_and_code_data) > 0
-                                else ""
-                            ),
+                            "type_of_shipment": main_rd.get("Transaction Specification") or "",
                             "lc_no": tpk_data[2] if len(tpk_data) > 2 else None,
                             "lc_date": tpk_data[1] if len(tpk_data) > 1 else None,
                             # Before accessing tpk_data, check if it's None

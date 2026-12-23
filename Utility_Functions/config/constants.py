@@ -62,6 +62,8 @@ SALES_ORDER_SHIP_TO_ADDRESS_TABLE = "[dbo].[Transpek Industry Limited$Ship-to Ad
 SALES_ORDER_CUSTOMER_TABLE = "[dbo].[Transpek Industry Limited$Customer$437dbf0e-84ff-417a-965d-ed2bb9650972]"
 SALES_HSN_GST_TABLE = "[dbo].[Transpek Industry Limited$Sales Line$db643212-b7fb-4dd4-b5a8-cb44ac714461]"
 
+DKB_TABLE = "[dbo].[Transpek Industry Limited$DBK Rate$2c8bdb6b-2746-4102-bf7e-ec79c8aa93b7]"
+
 
 #Transport method/Payment terms code table
 TRANSPORT_METHOD_CODE_TABLE = "[dbo].[Transpek Industry Limited$Transport Method$437dbf0e-84ff-417a-965d-ed2bb9650972]"

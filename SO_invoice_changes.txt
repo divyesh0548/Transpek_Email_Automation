@@ -1,0 +1,9 @@
+2026-12-22
+- Changed the SE export SO PDF "Type of Shipment" source to the Sales Header "Transaction Specification" column.
+- Added "Transaction Specification" to the Sales Header query used by the export SO flow.
+- The Type of Shipment value is now read directly from that field; no lookup is performed for this PDF field.
+
+2026-12-22
+- Export SO Shipping Bill text is now uppercase.
+- When DBK Applicable is set and no AA License No is present, use the first available Tariff No from the sales order secondary lines to look up Percent in the DBK Rate table.
+- Append the DBK percentage to "SHIPMENT UNDER DUTY DRAWBACK" when found; otherwise retain that base text and print a terminal diagnostic without raising an error.
