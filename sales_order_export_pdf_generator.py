@@ -197,7 +197,10 @@ def prepare_export_so_template_data(header_data: Dict, line_data: List[Dict]) ->
         }
         
         prepared_line_items.append(prepared_item)
+
         total_amount += item_amount
+
+    rate_uom = str(line_data[0].get('Unit of Measure') or '').strip() if line_data else ''
     
     lc_date = header_data.get('lc_date')
     lc_date_formatted = format_date(lc_date)
@@ -230,6 +233,7 @@ def prepare_export_so_template_data(header_data: Dict, line_data: List[Dict]) ->
         
         
         'currency': header_data.get('currency', 'USD'),
+        'rate_uom': rate_uom,
         'tentative_shipment_date': format_date(header_data.get('tentative_shipment_date')),
         'deliver_date': format_date(header_data.get('deliver_date')),
         'third_party_insepection': 'YES' if header_data.get('third_party_insepection', 0) == 1 else 'NO',

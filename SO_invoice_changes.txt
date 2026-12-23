@@ -11,3 +11,6 @@
 2026-12-23
 - Changed the SE invoice Grade value from Currency Code to Customer Posting Group from the Sales Header.
 - Applied that value to each exported sales line item.
+
+2026-12-23
+- Changed the SE invoice Rates column header to show the first line item's UOM instead of the order currency.
