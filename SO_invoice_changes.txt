@@ -23,3 +23,7 @@
 2026-12-23
 - Added the Sales Header External Document No_ and Posting Date to the sales order approver email body for domestic and export sales orders.
 - No other module's email body was changed.
+
+2026-12-23
+- SE invoice Shipment By now reads Carriage from the Sales Order Shipment table by order number.
+- Mapped Carriage 0/1/2/3 to BY ROAD/BY SEA/BY AIR/BY TRAIN; unknown or missing values display blank.

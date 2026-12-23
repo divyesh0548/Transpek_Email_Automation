@@ -10,4 +10,6 @@ Shipping Bill data = Shipment Against Advance Licence (use capital), Shipment Un
 Shipment By  = Field is empty, Example Sea, Carriage
 --- There is a bool column "Carriage" in table "SALES_ORDER_SHIPMENT_TABLE". Ask this.
 
+by sea, road, air, train.
+
 Get the External document number and order date in email body.

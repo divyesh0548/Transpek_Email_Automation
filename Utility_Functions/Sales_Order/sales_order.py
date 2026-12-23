@@ -612,6 +612,26 @@ def check_sales_order_pending_emails():
                         cursor.execute(shipment_query, (no_,))
                         shipment_data = cursor.fetchone()
 
+                        carriage_query = f"""
+                            SELECT [Carriage]
+                            FROM {SALES_ORDER_SHIPMENT_TABLE}
+                            WHERE [No_] = ?
+                        """
+                        cursor.execute(carriage_query, (no_,))
+                        carriage_row = cursor.fetchone()
+                        carriage_mapping = {
+                            "0": "BY ROAD",
+                            "1": "BY SEA",
+                            "2": "BY AIR",
+                            "3": "BY TRAIN",
+                        }
+                        carriage_value = (
+                            str(carriage_row[0]).strip()
+                            if carriage_row and carriage_row[0] is not None
+                            else ""
+                        )
+                        shipment_by = carriage_mapping.get(carriage_value, "")
+
                         #Fetch Enrty/Exit points data
                         if shipment_data:
                             if len(shipment_data) > 3:
@@ -868,7 +888,7 @@ def check_sales_order_pending_emails():
                             "payment_terms": payment_terms_data_export[0] if payment_terms_data_export and len(payment_terms_data_export) > 0 else "",
                             "credit_days": payment_terms_data_export[0] if payment_terms_data_export and len(payment_terms_data_export) > 0 else "",
                             "commission": sales_person_data[1] if sales_person_data and len(sales_person_data) > 1 else 0,
-                            "shipment_by": gst_data[34] if gst_data and len(gst_data) > 34 else "",
+                            "shipment_by": shipment_by,
                             "commission_on": main_rd.get("Package Tracking No_") or "",
                             "type_of_shipment": main_rd.get("Transaction Specification") or "",
                             "lc_no": tpk_data[2] if len(tpk_data) > 2 else None,

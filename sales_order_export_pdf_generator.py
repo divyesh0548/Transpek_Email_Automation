@@ -245,7 +245,7 @@ def prepare_export_so_template_data(header_data: Dict, line_data: List[Dict]) ->
         'delivery_terms': header_data.get('delivery_terms', ''),
         'items_grade': header_data.get('items_grade', ''),
         'pack_and_code': header_data.get('pack_and_code', ''),
-        'shipment_by': header_data.get('shipment_by', '') or 'NA',
+        'shipment_by': header_data.get('shipment_by', ''),
         'type_of_shipment': header_data.get('type_of_shipment', ''),
         
         'payment_terms': header_data.get('payment_terms', ''),
