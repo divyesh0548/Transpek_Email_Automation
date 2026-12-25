@@ -27,3 +27,6 @@
 2026-12-23
 - SE invoice Shipment By now reads Carriage from the Sales Order Shipment table by order number.
 - Mapped Carriage 0/1/2/3 to BY ROAD/BY SEA/BY AIR/BY TRAIN; unknown or missing values display blank.
+
+2026-12-25
+- SE invoice line-item rates now preserve the full decimal precision returned by the database, without rounding to three decimal places.

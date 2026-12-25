@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Dict, List
 import io
 import base64
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from Utility_Functions.config.utility_functions import get_local_bootstrap_urls
 
@@ -72,6 +72,18 @@ def format_currency(amount):
         amount = float(amount)
     
     return f"{amount:,.3f}"
+
+
+def format_rate(rate):
+    """Format a unit rate without rounding or truncating its database precision."""
+    if rate is None or rate == "":
+        return "0"
+
+    try:
+        exact_rate = rate if isinstance(rate, Decimal) else Decimal(str(rate))
+        return format(exact_rate, ",f")
+    except (InvalidOperation, ValueError, TypeError):
+        return str(rate)
 
 def format_max_3_decimals(value):
     """Format a number rounded to at most 3 decimal places (no trailing zeros)."""
@@ -182,7 +194,7 @@ def prepare_export_so_template_data(header_data: Dict, line_data: List[Dict]) ->
     
     for index, item in enumerate(line_data, 1):
         item_quantity = float(item.get('Quantity', 0))
-        item_unit_price = float(item.get('Unit Price', 0))
+        item_unit_price = item.get('Unit Price', 0)
         item_amount = float(item.get('Amount', 0))
         
         prepared_item = {
@@ -192,7 +204,7 @@ def prepare_export_so_template_data(header_data: Dict, line_data: List[Dict]) ->
             'grade': item.get('Grade', ''),
             'quantity': format_quantity(item_quantity),
             'unit_of_measure': item.get('Unit of Measure', 'KGS'),
-            'unit_price': format_currency(item_unit_price),
+            'unit_price': format_rate(item_unit_price),
             'amount': format_currency(item_amount)
         }
         
